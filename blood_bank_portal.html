@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اپنا سوشل میڈیا کا اپنا بلڈ بینک</title>
+<style>
+    body { font-family: 'Arial', sans-serif; margin:0; padding:0; background:#f2f2f2; }
+    header { background:#4CAF50; color:white; padding:20px; text-align:center; position:relative; }
+    header img { position:absolute; left:20px; top:10px; height:50px; }
+    header h1 { margin:0; font-size:24px; }
+    .wa-numbers { margin-top:5px; font-size:14px; }
+    .container { padding:20px; max-width:900px; margin:0 auto; }
+    .add-btn { background:#2196F3; color:white; border:none; padding:10px 20px; cursor:pointer; font-size:16px; margin-bottom:20px; border-radius:5px; }
+    .add-btn:hover { background:#1976D2; }
+    table { width:100%; border-collapse: collapse; margin-top:10px; }
+    table, th, td { border:1px solid #ccc; }
+    th, td { padding:10px; text-align:center; }
+    th { background:#eee; }
+    .form-popup { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); border:1px solid #ccc; background:white; z-index:9; padding:20px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.3); width:300px; }
+    .form-popup input { width:100%; padding:10px; margin:5px 0; }
+    .form-popup button { width:100%; padding:10px; margin-top:10px; border:none; border-radius:5px; cursor:pointer; }
+    .submit-btn { background:#4CAF50; color:white; }
+    .close-btn { background:#f44336; color:white; }
+    .search-box { width:100%; padding:10px; margin-bottom:10px; border-radius:5px; border:1px solid #ccc; }
+    @media(max-width:600px){
+        th, td { font-size:12px; padding:5px; }
+        .add-btn { width:100%; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <img src="logo.png" alt="Logo">
+    <h1>اپنا سوشل میڈیا کا اپنا بلڈ بینک</h1>
+    <div class="wa-numbers">
+        واٹس ایپ: 03006267517 , 03174036186
+    </div>
+</header>
+
+<div class="container">
+    <input type="text" id="search" class="search-box" placeholder="نام، شہر یا بلڈ گروپ سے تلاش کریں">
+    <button class="add-btn" onclick="openForm()">Add Now</button>
+
+    <table id="donorTable">
+        <thead>
+            <tr>
+                <th>نام</th>
+                <th>شہر</th>
+                <th>بلڈ گروپ</th>
+                <th>فون نمبر</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Donor rows will appear here -->
+        </tbody>
+    </table>
+</div>
+
+<div class="form-popup" id="donorForm">
+    <h3>نیا ڈونر شامل کریں</h3>
+    <input type="text" id="donorName" placeholder="نام" required>
+    <input type="text" id="donorCity" placeholder="شہر" required>
+    <input type="text" id="donorBlood" placeholder="بلڈ گروپ" required>
+    <input type="text" id="donorPhone" placeholder="فون نمبر" required>
+    <button class="submit-btn" onclick="addDonor()">Save</button>
+    <button class="close-btn" onclick="closeForm()">Cancel</button>
+</div>
+
+<script>
+    // Load donors from LocalStorage
+    let donors = JSON.parse(localStorage.getItem('donors')) || [];
+
+    function displayDonors(list){
+        const tbody = document.getElementById('donorTable').querySelector('tbody');
+        tbody.innerHTML = '';
+        list.forEach((donor, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>${donor.name}</td><td>${donor.city}</td><td>${donor.blood}</td><td>${donor.phone}</td>`;
+            tbody.appendChild(row);
+        });
+    }
+
+    function openForm(){ document.getElementById('donorForm').style.display='block'; }
+    function closeForm(){ document.getElementById('donorForm').style.display='none'; }
+
+    function addDonor(){
+        const name = document.getElementById('donorName').value.trim();
+        const city = document.getElementById('donorCity').value.trim();
+        const blood = document.getElementById('donorBlood').value.trim();
+        const phone = document.getElementById('donorPhone').value.trim();
+
+        if(name && city && blood && phone){
+            donors.push({name, city, blood, phone});
+            localStorage.setItem('donors', JSON.stringify(donors));
+            displayDonors(donors);
+            closeForm();
+            document.getElementById('donorName').value='';
+            document.getElementById('donorCity').value='';
+            document.getElementById('donorBlood').value='';
+            document.getElementById('donorPhone').value='';
+        } else {
+            alert('براہ کرم تمام فیلڈز بھریں');
+        }
+    }
+
+    // Search function
+    document.getElementById('search').addEventListener('input', function(){
+        const term = this.value.toLowerCase();
+        const filtered = donors.filter(d => d.name.toLowerCase().includes(term) || d.city.toLowerCase().includes(term) || d.blood.toLowerCase().includes(term));
+        displayDonors(filtered);
+    });
+
+    // Initial display
+    displayDonors(donors);
+</script>
+
+</body>
+</html>
